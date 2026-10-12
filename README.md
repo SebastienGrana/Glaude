@@ -26,11 +26,17 @@ le drapeau de développement, en session interactive (un écran demande de
 confirmer).
 
 ```sh
-claude --dangerously-load-development-channels plugin:glaude@glaude-local
+D:\ProgPerso\glaude-discord\glaude.cmd            # Windows (PowerShell ou cmd)
+D:/ProgPerso/glaude-discord/glaude.sh             # Git Bash
+D:\ProgPerso\glaude-discord\glaude.cmd --continue # reprendre la dernière conversation
 ```
 
-⚠️ Désactiver le plugin officiel `discord@claude-plugins-official` : deux
-plugins sur le même jeton recevraient chacun les mêmes clics.
+Le lanceur pose `GLAUDE_ACTIVE=1`. Seule cette session connecte le bot :
+l'app de bureau lance le plugin dans **chaque** session, et plusieurs
+connexions sur le même jeton se disputeraient le même clic.
+
+⚠️ Désactiver le plugin officiel `discord@claude-plugins-official`, pour la
+même raison.
 
 La configuration (jeton, liste d'accès) reste dans
 `~/.claude/channels/discord/` : rien à refaire. Le serveur y ajoute

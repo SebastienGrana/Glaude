@@ -74,7 +74,15 @@ try {
 const TOKEN = process.env.DISCORD_BOT_TOKEN
 const STATIC = process.env.DISCORD_ACCESS_MODE === 'static'
 
-if (!TOKEN) {
+// glaude: a plugin enabled at user scope is spawned in EVERY Claude Code
+// session (the desktop app included). Several gateway connections on one
+// token would race to acknowledge the same click, and the winner may be a
+// session that isn't the channel — the click would never reach Claude. So
+// only the session started by the launcher (glaude.cmd / glaude.sh, which
+// sets GLAUDE_ACTIVE=1) connects; the others stay offline.
+const ACTIVE = process.env.GLAUDE_ACTIVE === '1'
+
+if (ACTIVE && !TOKEN) {
   process.stderr.write(
     `discord channel: DISCORD_BOT_TOKEN required\n` +
     `  set in ${ENV_FILE}\n` +
@@ -388,7 +396,7 @@ function checkApprovals(): void {
   }
 }
 
-if (!STATIC) setInterval(checkApprovals, 5000).unref()
+if (ACTIVE && !STATIC) setInterval(checkApprovals, 5000).unref()
 
 // Discord caps messages at 2000 chars (hard limit — larger sends reject).
 // Split long replies, preferring paragraph boundaries when chunkMode is
@@ -908,6 +916,12 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
 
 mcp.setRequestHandler(CallToolRequestSchema, async req => {
   const args = (req.params.arguments ?? {}) as Record<string, unknown>
+  if (!ACTIVE) {
+    return {
+      content: [{ type: 'text', text: `${req.params.name} failed: glaude is not connected in this session — it only runs in the session started with glaude.cmd / glaude.sh (GLAUDE_ACTIVE=1).` }],
+      isError: true,
+    }
+  }
   try {
     switch (req.params.name) {
       case 'reply': {
@@ -1540,7 +1554,11 @@ client.once('ready', c => {
   process.stderr.write(`discord channel: gateway connected as ${c.user.tag}\n`)
 })
 
-client.login(TOKEN).catch(err => {
-  process.stderr.write(`discord channel: login failed: ${err}\n`)
-  process.exit(1)
-})
+if (ACTIVE) {
+  client.login(TOKEN).catch(err => {
+    process.stderr.write(`discord channel: login failed: ${err}\n`)
+    process.exit(1)
+  })
+} else {
+  process.stderr.write('glaude: GLAUDE_ACTIVE is not 1 — gateway not connected in this session (start with glaude.cmd / glaude.sh)\n')
+}
