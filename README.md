@@ -1,3 +1,52 @@
+# glaude — le canal Discord de Claude Code, enrichi
+
+Copie du plugin officiel `discord@claude-plugins-official` **0.0.4**
+(licence Apache-2.0), modifiée le 2026-10-12 pour que le bot puisse utiliser
+tout ce que Discord offre. Pourquoi et comment :
+[docs/recherche-2026-10-12.md](docs/recherche-2026-10-12.md).
+
+## Ce qui change par rapport à l'officiel
+
+| Avant | Maintenant |
+|---|---|
+| `@Gabriel` restait du texte | devient une vraie mention `<@id>` si le nom est connu |
+| une réponse (clic droit → Répondre) perdait son contexte | le message reçu dit à quel message il répond, avec un extrait |
+| pas de boutons pour Claude | outil `send` : boutons, menus, embeds, sondages, composants v2 |
+| pas de formulaires | modales armées à l'avance, ouvertes par le serveur au clic |
+| les clics n'arrivaient pas à Claude | clics, choix, formulaires et commandes slash arrivent comme des messages |
+| réactions illisibles | outil `get_reactions` (et votes des sondages) |
+| — | `respond_interaction` : réponse privée à celui qui a cliqué |
+| — | `list_members` : les personnes connues et leur `<@id>` |
+| — | `discord_api` : appel brut, limité aux salons autorisés (fils, épingles…) |
+
+## Lancer
+
+Une copie n'est pas sur la liste officielle des canaux : elle se lance avec
+le drapeau de développement, en session interactive (un écran demande de
+confirmer).
+
+```sh
+claude --dangerously-load-development-channels plugin:glaude@glaude-local
+```
+
+⚠️ Désactiver le plugin officiel `discord@claude-plugins-official` : deux
+plugins sur le même jeton recevraient chacun les mêmes clics.
+
+La configuration (jeton, liste d'accès) reste dans
+`~/.claude/channels/discord/` : rien à refaire. Le serveur y ajoute
+`people.json` (annuaire des mentions) et `forms.json` (formulaires armés).
+
+## Contrôler
+
+```sh
+bun test          # fonctions pures de lib.ts
+bunx tsc -p .     # types
+```
+
+---
+
+*Ci-dessous, la documentation d'origine (en anglais).*
+
 # Discord
 
 Connect a Discord bot to your Claude Code with an MCP server.
@@ -46,13 +95,14 @@ These are Claude Code commands — run `claude` to start a session first.
 
 Install the plugin:
 ```
-/plugin install discord@claude-plugins-official
+/plugin marketplace add D:/ProgPerso/glaude-discord
+/plugin install glaude@glaude-local
 ```
 
 **5. Give the server the token.**
 
 ```
-/discord:configure MTIz...
+/glaude:configure MTIz...
 ```
 
 Writes `DISCORD_BOT_TOKEN=...` to `~/.claude/channels/discord/.env`. You can also write that file by hand, or set the variable in your shell environment — shell takes precedence.
@@ -64,7 +114,7 @@ Writes `DISCORD_BOT_TOKEN=...` to `~/.claude/channels/discord/.env`. You can als
 The server won't connect without this — exit your session and start a new one:
 
 ```sh
-claude --channels plugin:discord@claude-plugins-official
+claude --dangerously-load-development-channels plugin:glaude@glaude-local
 ```
 
 **7. Pair.**
@@ -72,14 +122,14 @@ claude --channels plugin:discord@claude-plugins-official
 With Claude Code running from the previous step, DM your bot on Discord — it replies with a pairing code. If the bot doesn't respond, make sure your session is running with `--channels`. In your Claude Code session:
 
 ```
-/discord:access pair <code>
+/glaude:access pair <code>
 ```
 
 Your next DM reaches the assistant.
 
 **8. Lock it down.**
 
-Pairing is for capturing IDs. Once you're in, switch to `allowlist` so strangers don't get pairing-code replies. Ask Claude to do it, or `/discord:access policy allowlist` directly.
+Pairing is for capturing IDs. Once you're in, switch to `allowlist` so strangers don't get pairing-code replies. Ask Claude to do it, or `/glaude:access policy allowlist` directly.
 
 ## Access control
 
@@ -96,6 +146,11 @@ Quick reference: IDs are Discord **snowflakes** (numeric — enable Developer Mo
 | `edit_message` | Edit a message the bot previously sent. Useful for "working…" → result progress updates. Only works on the bot's own messages. |
 | `fetch_messages` | Pull recent history from a channel (oldest-first). Capped at 100 per call. Each line includes the message ID so the model can `reply_to` it; messages with attachments are marked `+Natt`. Discord's search API isn't exposed to bots, so this is the only lookback. |
 | `download_attachment` | Download all attachments from a specific message by ID to `~/.claude/channels/discord/inbox/`. Returns file paths + metadata. Use when `fetch_messages` shows a message has attachments. |
+| `send` | (glaude) Raw Discord Create Message JSON: buttons, selects, embeds, polls, components v2. `modals` arms forms opened by a click; `ack` sets the private note shown on click. |
+| `respond_interaction` | (glaude) Answer a click / form / slash command privately within 15 minutes, or fill a command's "thinking…" message. |
+| `get_reactions` | (glaude) Who reacted with what, and poll votes. |
+| `list_members` | (glaude) Known people and their `<@id>`. |
+| `discord_api` | (glaude) Gated raw REST: allowlisted channels, read-only guild routes, this bot's guild commands. |
 
 Inbound messages trigger a typing indicator automatically — Discord shows
 "botname is typing…" while the assistant works on a response.

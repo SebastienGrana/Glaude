@@ -1,0 +1,14 @@
+{
+  "name": "glaude-local",
+  "description": "glaude : le canal Discord de Claude Code, enrichi (boutons, formulaires, mentions).",
+  "owner": {
+    "name": "znorr"
+  },
+  "plugins": [
+    {
+      "name": "glaude",
+      "source": "./",
+      "description": "Discord channel for Claude Code with buttons, selects, modals, polls and real @mentions."
+    }
+  ]
+}

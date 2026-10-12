@@ -1,7 +1,8 @@
 {
-  "name": "discord",
-  "description": "Discord channel for Claude Code \u2014 messaging bridge with built-in access control. Manage pairing, allowlists, and policy via /discord:access.",
-  "version": "0.0.4",
+  "name": "glaude",
+  "description": "Discord channel for Claude Code (glaude fork of discord@claude-plugins-official 0.0.4): buttons, selects, modals, polls, real @mentions, reply context, reactions.",
+  "version": "0.1.0",
+  "author": { "name": "znorr" },
   "keywords": [
     "discord",
     "messaging",
