@@ -42,6 +42,28 @@ La configuration (jeton, liste d'accès) reste dans
 `~/.claude/channels/discord/` : rien à refaire. Le serveur y ajoute
 `people.json` (annuaire des mentions) et `forms.json` (formulaires armés).
 
+## Le 2e bot : le Bombé
+
+Même plugin, deuxième bot Discord (son nom, son avatar, son jeton), qui
+répond avec le style de sortie « Le Bombé » (`~/.claude/output-styles/Bombe.md`).
+
+```sh
+D:\ProgPerso\glaude-discord\bombe.cmd             # Windows (PowerShell ou cmd)
+D:/ProgPerso/glaude-discord/bombe.sh              # Git Bash
+```
+
+- Le lanceur pose `DISCORD_STATE_DIR=~/.claude/channels/bombe` : jeton
+  (`.env`), liste d'accès (`access.json`), annuaire et formulaires à part.
+  Les deux bots peuvent tourner en même temps.
+- Il passe `--settings bombe.settings.json` (`outputStyle: "Le Bombé"`),
+  qui l'emporte sur le style réglé par le projet (essayé le 2026-10-14).
+- ⚠️ Les skills `/glaude:configure` et `/glaude:access` écrivent toujours
+  dans `~/.claude/channels/discord/` (le dossier du Glaude) : pour le Bombé,
+  modifier `~/.claude/channels/bombe/` à la main.
+- ⚠️ Lancés du même dossier, les deux bots partagent l'historique :
+  `--continue` peut reprendre la conversation de l'autre. Préférer
+  `--resume` et choisir la bonne.
+
 ## Contrôler
 
 ```sh
