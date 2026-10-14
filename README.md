@@ -57,9 +57,10 @@ D:/ProgPerso/glaude-discord/bombe.sh              # Git Bash
   Les deux bots peuvent tourner en même temps.
 - Il passe `--settings bombe.settings.json` (`outputStyle: "Le Bombé"`),
   qui l'emporte sur le style réglé par le projet (essayé le 2026-10-14).
-- ⚠️ Les skills `/glaude:configure` et `/glaude:access` écrivent toujours
-  dans `~/.claude/channels/discord/` (le dossier du Glaude) : pour le Bombé,
-  modifier `~/.claude/channels/bombe/` à la main.
+- Les skills `/glaude:configure` et `/glaude:access` suivent
+  `DISCORD_STATE_DIR` (réglé le 2026-10-14) : lancés depuis la session du
+  Bombé, ils écrivent dans `~/.claude/channels/bombe/` ; sinon dans
+  `~/.claude/channels/discord/`. Ils disent quel dossier ils ont touché.
 - ⚠️ Lancés du même dossier, les deux bots partagent l'historique :
   `--continue` peut reprendre la conversation de l'autre. Préférer
   `--resume` et choisir la bonne.
