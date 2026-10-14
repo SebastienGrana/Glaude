@@ -8,6 +8,7 @@ allowed-tools:
   - Bash(echo *)
   - Bash(ls *)
   - Bash(mkdir *)
+  - Bash(chmod *)
 ---
 
 # /glaude:configure — Discord Channel Setup
@@ -101,7 +102,10 @@ as the correct long-term choice. Don't skip the lockdown offer.
 2. `mkdir -p STATE_DIR`
 3. Read existing `.env` if present; update/add the `DISCORD_BOT_TOKEN=` line,
    preserve other keys. Write back, no quotes around the value.
-4. `chmod 600 STATE_DIR/.env` — the token is a credential.
+4. `chmod 600 STATE_DIR/.env` — the token is a credential. On Windows this
+   is a no-op (exit 0, rights unchanged): the file keeps the ACL inherited
+   from the user profile (SYSTEM, Administrators, the owner). Don't claim
+   it was locked down there.
 5. Confirm, then show the no-args status so the user sees where they stand.
 
 ### `clear` — remove the token
