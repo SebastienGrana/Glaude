@@ -262,6 +262,23 @@ export function apiChannelKey(ch: {
   return undefined
 }
 
+/** Fields a raw PATCH may change on a forum post itself: pin it, set its tags. */
+const FORUM_POST_FIELDS = new Set(['flags', 'applied_tags'])
+
+/**
+ * Why a raw PATCH on a channel itself (path /channels/{id}) is refused, or
+ * null when it is allowed. Only a forum post may be patched, and only its
+ * `flags` (pin) and `applied_tags`; any other channel, or any other field
+ * (name, archived, locked…), is refused with the offending field named.
+ */
+export function barePatchRefusal(body: unknown, forumPost: boolean): string | null {
+  if (!forumPost) return 'editing or deleting the channel itself is not allowed'
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return 'body must be an object'
+  const extra = Object.keys(body).filter((k) => !FORUM_POST_FIELDS.has(k))
+  if (extra.length) return `on a forum post, only flags and applied_tags may change, not: ${extra.join(', ')}`
+  return null
+}
+
 /** One line, at most `max` characters — for excerpts that land in a tag attribute. */
 export function oneLine(s: string, max: number): string {
   const flat = s.replace(/[\r\n]+/g, ' ⏎ ')

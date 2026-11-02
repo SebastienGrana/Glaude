@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   apiChannelKey,
+  barePatchRefusal,
   classifyApiPath,
   collectModalFields,
   componentLabel,
@@ -142,5 +143,23 @@ describe('apiChannelKey', () => {
   })
   test('a category is refused', () => {
     expect(apiChannelKey({ id: '5', type: 4, parentId: null, textBased: false, thread: false })).toBeUndefined()
+  })
+})
+
+describe('barePatchRefusal', () => {
+  test('a forum post can be pinned', () => {
+    expect(barePatchRefusal({ flags: 2 }, true)).toBeNull()
+  })
+  test('a forum post can get its tags changed', () => {
+    expect(barePatchRefusal({ applied_tags: ['1'] }, true)).toBeNull()
+  })
+  test('anything else on a forum post is refused', () => {
+    expect(barePatchRefusal({ flags: 2, name: 'x' }, true)).toMatch(/name/)
+  })
+  test('a channel that is not a forum post is refused', () => {
+    expect(barePatchRefusal({ flags: 2 }, false)).toMatch(/channel itself/)
+  })
+  test('a body that is not an object is refused', () => {
+    expect(barePatchRefusal(undefined, true)).toMatch(/object/)
   })
 })

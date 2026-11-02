@@ -44,6 +44,7 @@ import { homedir } from 'os'
 import { basename, join, sep } from 'path'
 import {
   apiChannelKey,
+  barePatchRefusal,
   classifyApiPath,
   collectModalFields,
   componentLabel,
@@ -450,14 +451,17 @@ async function fetchAllowedChannel(id: string) {
 
 // Gate for discord_api only: same allowlist, but an allowlisted forum (not
 // text-based, so fetchAllowedChannel refuses it) passes too, so posts can be
-// created in it. DMs keep the stricter gate above.
-async function checkApiChannel(id: string): Promise<void> {
+// created in it. DMs keep the stricter gate above. Returns whether the channel
+// is a forum post, the only channel a bare PATCH may touch (barePatchRefusal).
+async function checkApiChannel(id: string): Promise<{ forumPost: boolean }> {
   const ch = await client.channels.fetch(id)
   if (!ch) throw new Error(`channel ${id} not found`)
   if (ch.type === ChannelType.DM) {
     await fetchAllowedChannel(id)
-    return
+    return { forumPost: false }
   }
+  const forumPost =
+    ch.isThread() && (ch.parent?.type === ChannelType.GuildForum || ch.parent?.type === ChannelType.GuildMedia)
   const key = apiChannelKey({
     id: ch.id,
     type: ch.type,
@@ -465,7 +469,7 @@ async function checkApiChannel(id: string): Promise<void> {
     textBased: ch.isTextBased(),
     thread: ch.isThread(),
   })
-  if (key && key in loadAccess().groups) return
+  if (key && key in loadAccess().groups) return { forumPost }
   throw new Error(`channel ${id} is not allowlisted — add via /glaude:access`)
 }
 
@@ -893,7 +897,7 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'discord_api',
-      description: 'Gated raw Discord REST call (API v10) for anything the other tools don\'t cover: threads, pins, deleting own messages, ending polls, slash commands. Allowed: /channels/{allowlisted id or its thread}/… (not editing/deleting the channel itself; an allowlisted forum works too: POST /channels/{forum}/threads with body {name, applied_tags, message} creates a post), GET /guilds/{allowed guild}/…, /applications/{this bot}/guilds/{allowed guild}/commands….',
+      description: 'Gated raw Discord REST call (API v10) for anything the other tools don\'t cover: threads, pins, deleting own messages, ending polls, slash commands. Allowed: /channels/{allowlisted id or its thread}/… (not editing/deleting the channel itself; an allowlisted forum works too: POST /channels/{forum}/threads with body {name, applied_tags, message} creates a post, and PATCH /channels/{post} may change only {flags: 2 to pin, applied_tags}), GET /guilds/{allowed guild}/…, /applications/{this bot}/guilds/{allowed guild}/commands….',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1133,9 +1137,16 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
           case 'refused':
             throw new Error(`path refused: ${target.reason}`)
           case 'channel':
-            await checkApiChannel(target.channelId)
-            if (target.bare && method !== 'GET') throw new Error('editing or deleting the channel itself is not allowed')
+          {
+            const { forumPost } = await checkApiChannel(target.channelId)
+            if (target.bare && method !== 'GET') {
+              const refusal = method === 'PATCH'
+                ? barePatchRefusal(args.body, forumPost)
+                : 'editing or deleting the channel itself is not allowed'
+              if (refusal) throw new Error(refusal)
+            }
             break
+          }
           case 'guild':
             if (method !== 'GET') throw new Error('guild routes are read-only')
             if (!(await allowedGuildIds()).has(target.guildId)) throw new Error('guild has no allowlisted channel')
