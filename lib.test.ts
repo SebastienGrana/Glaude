@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  apiChannelKey,
   classifyApiPath,
   collectModalFields,
   componentLabel,
@@ -124,4 +125,22 @@ describe('classifyApiPath', () => {
 test('oneLine flattens and cuts', () => {
   expect(oneLine('a\nb', 10)).toBe('a ⏎ b')
   expect(oneLine('abcdefghijkl', 5)).toBe('abcd…')
+})
+
+describe('apiChannelKey', () => {
+  test('a text channel is checked by its own id', () => {
+    expect(apiChannelKey({ id: '10', type: 0, parentId: '5', textBased: true, thread: false })).toBe('10')
+  })
+  test('a thread is checked by its parent', () => {
+    expect(apiChannelKey({ id: '11', type: 11, parentId: '10', textBased: true, thread: true })).toBe('10')
+  })
+  test('a forum is checked by its own id, though not text-based', () => {
+    expect(apiChannelKey({ id: '20', type: 15, parentId: '5', textBased: false, thread: false })).toBe('20')
+  })
+  test('a media channel is checked like a forum', () => {
+    expect(apiChannelKey({ id: '21', type: 16, parentId: null, textBased: false, thread: false })).toBe('21')
+  })
+  test('a category is refused', () => {
+    expect(apiChannelKey({ id: '5', type: 4, parentId: null, textBased: false, thread: false })).toBeUndefined()
+  })
 })

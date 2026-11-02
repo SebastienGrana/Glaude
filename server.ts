@@ -43,6 +43,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, 
 import { homedir } from 'os'
 import { basename, join, sep } from 'path'
 import {
+  apiChannelKey,
   classifyApiPath,
   collectModalFields,
   componentLabel,
@@ -444,6 +445,27 @@ async function fetchAllowedChannel(id: string) {
     const key = ch.isThread() ? ch.parentId ?? ch.id : ch.id
     if (key in access.groups) return ch
   }
+  throw new Error(`channel ${id} is not allowlisted — add via /glaude:access`)
+}
+
+// Gate for discord_api only: same allowlist, but an allowlisted forum (not
+// text-based, so fetchAllowedChannel refuses it) passes too, so posts can be
+// created in it. DMs keep the stricter gate above.
+async function checkApiChannel(id: string): Promise<void> {
+  const ch = await client.channels.fetch(id)
+  if (!ch) throw new Error(`channel ${id} not found`)
+  if (ch.type === ChannelType.DM) {
+    await fetchAllowedChannel(id)
+    return
+  }
+  const key = apiChannelKey({
+    id: ch.id,
+    type: ch.type,
+    parentId: 'parentId' in ch ? ch.parentId : null,
+    textBased: ch.isTextBased(),
+    thread: ch.isThread(),
+  })
+  if (key && key in loadAccess().groups) return
   throw new Error(`channel ${id} is not allowlisted — add via /glaude:access`)
 }
 
@@ -871,7 +893,7 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'discord_api',
-      description: 'Gated raw Discord REST call (API v10) for anything the other tools don\'t cover: threads, pins, deleting own messages, ending polls, slash commands. Allowed: /channels/{allowlisted id or its thread}/… (not editing/deleting the channel itself), GET /guilds/{allowed guild}/…, /applications/{this bot}/guilds/{allowed guild}/commands….',
+      description: 'Gated raw Discord REST call (API v10) for anything the other tools don\'t cover: threads, pins, deleting own messages, ending polls, slash commands. Allowed: /channels/{allowlisted id or its thread}/… (not editing/deleting the channel itself; an allowlisted forum works too: POST /channels/{forum}/threads with body {name, applied_tags, message} creates a post), GET /guilds/{allowed guild}/…, /applications/{this bot}/guilds/{allowed guild}/commands….',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1111,7 +1133,7 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
           case 'refused':
             throw new Error(`path refused: ${target.reason}`)
           case 'channel':
-            await fetchAllowedChannel(target.channelId)
+            await checkApiChannel(target.channelId)
             if (target.bare && method !== 'GET') throw new Error('editing or deleting the channel itself is not allowed')
             break
           case 'guild':

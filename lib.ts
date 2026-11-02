@@ -241,6 +241,27 @@ export function classifyApiPath(path: string): ApiTarget {
   return { kind: 'refused', reason: 'only /channels/{id}/…, GET /guilds/{id}/… and /applications/{app}/guilds/{id}/commands… are allowed' }
 }
 
+/** Discord channel types that hold threads but no messages of their own. */
+const FORUM_TYPES = new Set([15, 16]) // GuildForum, GuildMedia
+
+/**
+ * The allowlist key that gates a raw API call on a guild channel.
+ * Returns the parent id for a thread (a forum post included), the channel's
+ * own id for a text channel, a forum or a media channel, and undefined for
+ * anything else (category, voice…), which the gate then refuses.
+ */
+export function apiChannelKey(ch: {
+  id: string
+  type: number
+  parentId?: string | null
+  textBased: boolean
+  thread: boolean
+}): string | undefined {
+  if (ch.thread) return ch.parentId ?? ch.id
+  if (ch.textBased || FORUM_TYPES.has(ch.type)) return ch.id
+  return undefined
+}
+
 /** One line, at most `max` characters — for excerpts that land in a tag attribute. */
 export function oneLine(s: string, max: number): string {
   const flat = s.replace(/[\r\n]+/g, ' ⏎ ')
