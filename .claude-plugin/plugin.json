@@ -1,7 +1,7 @@
 {
   "name": "glaude",
   "description": "Discord channel for Claude Code (glaude fork of discord@claude-plugins-official 0.0.4): buttons, selects, modals, polls, real @mentions, reply context, reactions.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "znorr" },
   "keywords": [
     "discord",
