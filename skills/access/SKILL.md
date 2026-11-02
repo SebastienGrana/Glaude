@@ -123,6 +123,15 @@ Parse `$ARGUMENTS` (space-separated). If empty or unrecognized, show status.
    allowFrom: parsedAllowList }`.
 3. Write.
 
+### `group tags <forumId> <tagId,...>` (or `none` to clear)
+
+Forum only. Posts carrying one of these tags reach the bot without a mention.
+
+1. Read. If `groups[<forumId>]` is missing, tell the user to `group add` it first and stop.
+2. Set `groups[<forumId>].answerTags` to the parsed list (delete the key for `none`).
+3. Write, and confirm which tags are set. Tag ids come from the forum's
+   `available_tags` (ask the bot session, which can read it).
+
 ### `group rm <channelId>`
 
 1. Read, `delete groups[<channelId>]`, write.

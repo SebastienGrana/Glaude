@@ -65,6 +65,7 @@ In channels with `requireMention: true`, any of the following triggers the bot:
 - A structured `@botname` mention (typed via Discord's autocomplete)
 - A reply to one of the bot's recent messages
 - A match against any regex in `mentionPatterns`
+- In a forum, a post carrying one of the group's `answerTags` (forum tag ids): every message in that post reaches the bot, no mention needed. Set with `/glaude:access group tags <forumId> <tagId,...>`.
 
 Example regex setup for a nickname trigger:
 

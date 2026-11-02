@@ -279,6 +279,16 @@ export function barePatchRefusal(body: unknown, forumPost: boolean): string | nu
   return null
 }
 
+/**
+ * Whether a message in a forum post reaches the bot without a mention: true
+ * when the post carries one of the group's `answerTags` (forum tag ids).
+ * False when no tag is configured, or outside a forum post (no tags).
+ */
+export function answersWithoutMention(appliedTags: readonly string[] | undefined, answerTags: readonly string[] | undefined): boolean {
+  if (!appliedTags?.length || !answerTags?.length) return false
+  return appliedTags.some((t) => answerTags.includes(t))
+}
+
 /** One line, at most `max` characters — for excerpts that land in a tag attribute. */
 export function oneLine(s: string, max: number): string {
   const flat = s.replace(/[\r\n]+/g, ' ⏎ ')

@@ -43,6 +43,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, 
 import { homedir } from 'os'
 import { basename, join, sep } from 'path'
 import {
+  answersWithoutMention,
   apiChannelKey,
   barePatchRefusal,
   classifyApiPath,
@@ -131,6 +132,8 @@ type PendingEntry = {
 type GroupPolicy = {
   requireMention: boolean
   allowFrom: string[]
+  // Forum only: tag ids whose posts reach the bot without a mention.
+  answerTags?: string[]
 }
 
 type Access = {
@@ -321,7 +324,8 @@ async function gate(msg: Message): Promise<GateResult> {
   if (groupAllowFrom.length > 0 && !groupAllowFrom.includes(senderId)) {
     return { action: 'drop' }
   }
-  if (requireMention && !(await isMentioned(msg, access.mentionPatterns))) {
+  const tagged = msg.channel.isThread() && answersWithoutMention(msg.channel.appliedTags, policy.answerTags)
+  if (requireMention && !tagged && !(await isMentioned(msg, access.mentionPatterns))) {
     return { action: 'drop' }
   }
   return { action: 'deliver', access }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  answersWithoutMention,
   apiChannelKey,
   barePatchRefusal,
   classifyApiPath,
@@ -161,5 +162,20 @@ describe('barePatchRefusal', () => {
   })
   test('a body that is not an object is refused', () => {
     expect(barePatchRefusal(undefined, true)).toMatch(/object/)
+  })
+})
+
+describe('answersWithoutMention', () => {
+  test('a post carrying a question tag reaches the bot', () => {
+    expect(answersWithoutMention(['7', '9'], ['9'])).toBe(true)
+  })
+  test('a post without the tag still needs a mention', () => {
+    expect(answersWithoutMention(['7'], ['9'])).toBe(false)
+  })
+  test('no question tag configured means mention as before', () => {
+    expect(answersWithoutMention(['9'], undefined)).toBe(false)
+  })
+  test('a message outside a forum post has no tags', () => {
+    expect(answersWithoutMention(undefined, ['9'])).toBe(false)
   })
 })
