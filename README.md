@@ -25,10 +25,12 @@ Une copie n'est pas sur la liste officielle des canaux : elle se lance avec
 le drapeau de développement, en session interactive (un écran demande de
 confirmer).
 
+Depuis le dossier du dépôt (`<dépôt>` = là où tu l'as cloné) :
+
 ```sh
-D:\ProgPerso\glaude-discord\glaude.cmd            # Windows (PowerShell ou cmd)
-D:/ProgPerso/glaude-discord/glaude.sh             # Git Bash
-D:\ProgPerso\glaude-discord\glaude.cmd --continue # reprendre la dernière conversation
+<dépôt>\glaude.cmd            # Windows (PowerShell ou cmd)
+<dépôt>/glaude.sh             # Git Bash, Linux, macOS
+<dépôt>\glaude.cmd --continue # reprendre la dernière conversation
 ```
 
 Le lanceur pose `GLAUDE_ACTIVE=1`. Seule cette session connecte le bot :
@@ -42,14 +44,19 @@ La configuration (jeton, liste d'accès) reste dans
 `~/.claude/channels/discord/` : rien à refaire. Le serveur y ajoute
 `people.json` (annuaire des mentions) et `forms.json` (formulaires armés).
 
-## Le 2e bot : le Bombé
+## Le 2e bot : le Bombé (facultatif)
+
+⚠️ Réglage personnel de l'auteur, **inutile pour une première installation**.
+Le style « Le Bombé » (`~/.claude/output-styles/Bombe.md`) n'est pas dans ce
+dépôt : sans lui, `bombe.settings.json` ne change rien d'utile. Pour un 2e bot
+à toi, copie ces fichiers et mets ton propre style.
 
 Même plugin, deuxième bot Discord (son nom, son avatar, son jeton), qui
-répond avec le style de sortie « Le Bombé » (`~/.claude/output-styles/Bombe.md`).
+répond avec le style de sortie « Le Bombé ».
 
 ```sh
-D:\ProgPerso\glaude-discord\bombe.cmd             # Windows (PowerShell ou cmd)
-D:/ProgPerso/glaude-discord/bombe.sh              # Git Bash
+<dépôt>\bombe.cmd             # Windows (PowerShell ou cmd)
+<dépôt>/bombe.sh              # Git Bash, Linux, macOS
 ```
 
 - Le lanceur pose `DISCORD_STATE_DIR=~/.claude/channels/bombe` : jeton
@@ -71,6 +78,30 @@ D:/ProgPerso/glaude-discord/bombe.sh              # Git Bash
 bun test          # fonctions pures de lib.ts
 bunx tsc -p .     # types
 ```
+
+---
+
+## English summary
+
+**glaude** is a fork of the official `discord@claude-plugins-official` plugin
+(0.0.4, Apache-2.0, Copyright Anthropic, PBC), extended so the bot can use
+more of what Discord offers: real `<@id>` mentions, reply context, buttons,
+selects, modals, polls, reactions, slash commands, and a gated raw REST tool.
+
+To use it:
+
+1. Install [Bun](https://bun.sh) and clone this repo.
+2. Follow the setup steps below (create a bot, invite it, install the plugin,
+   give it your token). Your token stays in `~/.claude/channels/discord/.env`,
+   never in the repo.
+3. Disable the official `discord@claude-plugins-official` plugin: two copies on
+   the same token fight over each click.
+4. Start Claude Code with `glaude.sh` (Git Bash, Linux, macOS) or `glaude.cmd`
+   (Windows). The script sets `GLAUDE_ACTIVE=1` and the development-channel
+   flag. Only that session connects the bot.
+
+`bombe.*` is the author's optional second-bot setup; ignore it at first.
+Run `bun test` and `bunx tsc -p .` to check the code.
 
 ---
 
@@ -124,7 +155,7 @@ These are Claude Code commands — run `claude` to start a session first.
 
 Install the plugin:
 ```
-/plugin marketplace add D:/ProgPerso/glaude-discord
+/plugin marketplace add <path to your clone of this repo>
 /plugin install glaude@glaude-local
 ```
 
